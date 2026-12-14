@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d14">
+<title>RICK AI — Your AI, Your World</title>
+<style>
+:root {
+ --bg:#0b0d14; --panel:#111522; --panel2:#171c2b;
+ --line:#252c3d; --text:#f4f6fc; --muted:#929bb0;
+ --blue:#6385ff; --purple:#9b70ff;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,Arial,sans-serif;height:100dvh;
+ overflow:hidden
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{height:100dvh;display:flex}
+.sidebar{
+ width:270px;background:#0e111a;border-right:1px solid var(--line);
+ padding:20px 14px;display:flex;flex-direction:column;gap:18px;
+ flex-shrink:0
+}
+.brand{display:flex;align-items:center;gap:11px;padding:5px}
+.logo{
+ width:40px;height:40px;border-radius:13px;
+ display:grid;place-items:center;font-weight:900;font-size:18px;
+ background:linear-gradient(135deg,#6385ff,#a36cff);
+ box-shadow:0 5px 25px #6385ff44
+}
+.brand-name{font-size:19px;font-weight:800;letter-spacing:1.5px}
+.brand-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.new-chat{
+ border:1px solid #38415b;background:#171d2c;color:white;
+ padding:13px;border-radius:12px;text-align:left;
+ transition:.2s
+}
+.new-chat:hover{background:#222b40}
+.side-label{
+ color:#778197;font-size:10px;font-weight:700;
+ letter-spacing:1.5px;padding:4px 8px
+}
+.history{overflow:auto;flex:1}
+.history-item{
+ width:100%;padding:11px 10px;margin-bottom:5px;
+ border:0;border-radius:9px;background:transparent;
+ color:#b9c1d2;text-align:left;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis
+}
+.history-item:hover,.history-item.active{background:#1a2030;color:white}
+.side-bottom{border-top:1px solid var(--line);padding-top:15px}
+.profile{display:flex;align-items:center;gap:10px;padding:7px}
+.avatar{
+ width:35px;height:35px;border-radius:50%;
+ display:grid;place-items:center;background:#273451;color:#a9c0ff;
+ font-weight:bold
+}
+.profile small{display:block;color:var(--muted);margin-top:3px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+ height:66px;border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 23px;flex-shrink:0
+}
+.top-title{font-weight:650}
+.top-right{display:flex;align-items:center;gap:8px}
+.online{font-size:11px;color:#62dba3}
+.icon-btn{
+ border:1px solid var(--line);background:var(--panel);
+ color:#cbd2e2;border-radius:10px;padding:9px 12px
+}
+.content{
+ flex:1;overflow-y:auto;padding:30px 18px 20px;
+ display:flex;flex-direction:column;align-items:center
+}
+.welcome{
+ width:min(720px,100%);margin:auto 0;
+ text-align:center;padding:30px 0
+}
+.welcome-mark{
+ width:66px;height:66px;margin:0 auto 20px;
+ border-radius:22px;display:grid;place-items:center;
+ font-size:27px;font-weight:900;
+ background:linear-gradient(135deg,#6385ff,#a36cff);
+ box-shadow:0 10px 50px #6385ff33
+}
+.welcome h1{font-size:clamp(30px,5vw,43px);margin:0 0 12px}
+.gradient{
+ background:linear-gradient(90deg,#78a0ff,#b38aff);
+ color:transparent;background-clip:text
+}
+.welcome p{color:var(--muted);line-height:1.7;margin:0}
+.suggestions{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:11px;margin-top:34px;text-align:left
+}
+.suggestion{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:13px;padding:16px;color:#dce2f0;
+ transition:.2s
+}
+.suggestion:hover{border-color:#657fff;background:#171e30}
+.suggestion strong{display:block;font-size:13px;margin-bottom:7px}
+.suggestion span{font-size:12px;color:var(--muted)}
+.messages{width:min(790px,100%);display:flex;flex-direction:column;gap:23px}
+.message{display:flex;gap:12px;align-items:flex-start}
+.message.user{justify-content:flex-end}
+.message-icon{
+ width:32px;height:32px;flex-shrink:0;border-radius:11px;
+ display:grid;place-items:center;font-size:12px;font-weight:800;
+ background:linear-gradient(135deg,#6385ff,#9b70ff)
+}
+.message-body{max-width:85%;min-width:0}
+.message.user .message-body{
+ background:#202943;border:1px solid #303e61;
+ padding:13px 16px;border-radius:15px 15px 4px 15px
+}
+.message.ai .message-body{
+ padding:7px 0;color:#e2e6f0;line-height:1.75;
+ overflow-wrap:anywhere;white-space:pre-wrap
+}
+.message-actions{margin-top:9px}
+.copy-btn{
+ border:0;background:transparent;color:#8994aa;
+ font-size:11px;padding:5px 0
+}
+.copy-btn:hover{color:white}
+.composer-area{
+ padding:13px 18px 20px;display:flex;
+ justify-content:center;flex-shrink:0
+}
+.composer-wrap{width:min(790px,100%)}
+.composer{
+ display:flex;gap:10px;align-items:center;
+ padding:9px;background:#151a28;border:1px solid #30394d;
+ border-radius:17px;box-shadow:0 8px 35px #0005
+}
+.composer:focus-within{border-color:#607fff}
+#question{
+ flex:1;min-width:0;background:transparent;border:0;
+ outline:0;color:white;padding:10px;font-size:15px
+}
+#question::placeholder{color:#7d879d}
+.send{
+ width:43px;height:43px;border:0;border-radius:12px;
+ background:linear-gradient(135deg,#6385ff,#8d6bff);
+ color:white;font-size:18px
+}
+.send:disabled{opacity:.45;cursor:not-allowed}
+.composer-note{
+ text-align:center;color:#68748b;font-size:10px;margin-top:10px
+}
+.typing{color:#91aaff!important}
+.mobile-menu{display:none}
+@media(max-width:700px){
+ .sidebar{
+  position:fixed;z-index:5;top:0;bottom:0;left:-280px;
+  transition:left .25s;box-shadow:15px 0 50px #0008
+ }
+ .sidebar.open{left:0}
+ .mobile-menu{display:block}
+ .topbar{padding:0 13px}
+ .content{padding:18px 14px}
+ .welcome{padding:18px 0}
+ .suggestions{grid-template-columns:1fr;gap:9px;margin-top:25px}
+ .suggestion{padding:13px}
+ .composer-area{padding:10px 12px 15px}
+ .message-body{max-width:90%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+ <div class="brand">
+  <div class="logo">R</div>
+  <div>
+   <div class="brand-name">RICK AI</div>
+   <div class="brand-sub">YOUR AI. YOUR WORLD.</div>
+  </div>
+ </div>
+
+ <button class="new-chat" id="newChat">＋ &nbsp; New chat</button>
+
+ <div class="side-label">RECENT CONVERSATIONS</div>
+ <div class="history" id="historyList"></div>
+
+ <div class="side-bottom">
+  <div class="profile">
+   <div class="avatar">R</div>
+   <div><strong>RICK AI</strong><small>Personal AI assistant</small></div>
+  </div>
+ </div>
+</aside>
+
+<section class="main">
+ <header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+   <button class="icon-btn mobile-menu" id="menuBtn">☰</button>
+   <div class="top-title">Assistant</div>
+  </div>
+  <div class="top-right">
+   <span class="online">● Online interface</span>
+   <button class="icon-btn" id="clearBtn">Clear chat</button>
+  </div>
+ </header>
+
+ <main class="content" id="content">
+  <section class="welcome" id="welcome">
+   <div class="welcome-mark">R</div>
+   <h1>Meet <span class="gradient">RICK AI.</span></h1>
+   <p>Your intelligent assistant for learning, creating,<br>
+   exploring ideas and getting things done.</p>
+
+   <div class="suggestions">
+    <button class="suggestion" data-prompt="Explain quantum physics in simple terms.">
+     <strong>✦ Learn something</strong>
+     <span>Explain a difficult topic simply.</span>
+    </button>
+    <button class="suggestion" data-prompt="Help me come up with a creative business idea.">
+     <strong>◈ Explore ideas</strong>
+     <span>Brainstorm something new.</span>
+    </button>
+    <button class="suggestion" data-prompt="Help me write a professional message.">
+     <strong>✎ Write with me</strong>
+     <span>Improve a message or document.</span>
+    </button>
+    <button class="suggestion" data-prompt="Teach me an interesting technology concept.">
+     <strong>⌘ Discover technology</strong>
+     <span>Understand technology and AI.</span>
+    </button>
+   </div>
+  </section>
+  <section class="messages" id="messages"></section>
+ </main>
+
+ <footer class="composer-area">
+  <div class="composer-wrap">
+   <form class="composer" id="form">
+    <input id="question" placeholder="Message RICK AI..." autocomplete="off" required>
+    <button class="send" id="send" type="submit">↑</button>
+   </form>
+   <div class="composer-note">RICK AI can make mistakes. Check important information.</div>
+  </div>
+ </footer>
+</section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const messages=$("messages"),content=$("content");
+let chats=[],currentId=null,busy=false;
+
+try{chats=JSON.parse(localStorage.getItem("rickChats")||"[]")}catch(e){chats=[]}
+
+function save(){
+ try{localStorage.setItem("rickChats",JSON.stringify(chats))}catch(e){}
+}
+function current(){
+ return chats.find(c=>c.id===currentId);
+}
+function newChat(){
+ currentId=Date.now().toString();
+ chats.unshift({id:currentId,title:"New conversation",messages:[]});
+ save();render();$("question").focus();
+}
+function render(){
+ messages.innerHTML="";
+ const c=current();
+ const welcome=$("welcome");
+ welcome.style.display=c&&c.messages.length?"none":"block";
+ if(c){
+  c.messages.forEach((m,i)=>drawMessage(m,i));
+ }
+ $("historyList").innerHTML="";
+ chats.forEach(c=>{
+  const b=document.createElement("button");
+  b.className="history-item"+(c.id===currentId?" active":"");
+  b.textContent="▤  "+c.title;
+  b.onclick=()=>{currentId=c.id;render();$("sidebar").classList.remove("open")};
+  $("historyList").appendChild(b);
+ });
+ content.scrollTop=content.scrollHeight;
+}
+function drawMessage(m,index){
+ const wrap=document.createElement("div");
+ wrap.className="message "+m.role;
+ if(m.role==="assistant"){
+  const icon=document.createElement("div");
+  icon.className="message-icon";icon.textContent="R";
+  wrap.appendChild(icon);
+ }
+ const body=document.createElement("div");
+ body.className="message-body";
+ const text=document.createElement("div");
+ text.textContent=m.content;
+ body.appendChild(text);
+ if(m.role==="assistant"){
+  const actions=document.createElement("div");
+  actions.className="message-actions";
+  const copy=document.createElement("button");
+  copy.className="copy-btn";copy.textContent="▢ Copy response";
+  copy.onclick=async()=>{
+   try{await navigator.clipboard.writeText(m.content);copy.textContent="Copied!"}
+   catch(e){copy.textContent="Copy unavailable"}
+  };
+  actions.appendChild(copy);body.appendChild(actions);
+ }
+ wrap.appendChild(body);messages.appendChild(wrap);
+}
+function addMessage(role,text){
+ const c=current();
+ c.messages.push({role,content:text});
+ drawMessage({role,content:text},c.messages.length-1);
+ save();content.scrollTop=content.scrollHeight;
+}
+async function ask(question){
+ if(busy||!question.trim())return;
+ if(!currentId)newChat();
+ busy=true;$("send").disabled=true;
+ $("welcome").style.display="none";
+ addMessage("user",question);
+ const c=current();
+ if(c.title==="New conversation"){
+  c.title=question.slice(0, thirty=30);
+  save();renderHistoryOnly();
+ }
+ const loading=document.createElement("div");
+ loading.className="message ai";
+ const icon=document.createElement("div");
+ icon.className="message-icon";icon.textContent="R";
+ const body=document.createElement("div");
+ body.className="message-body typing";
+ body.textContent="RICK AI is thinking...";
+ loading.append(icon,body);messages.appendChild(loading);
+ content.scrollTop=content.scrollHeight;
+ try{
+  const response=await fetch("https://text.pollinations.ai/openai",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    model:"openai-fast",
+    messages:[
+     {role:"system",content:"You are RICK AI, an intelligent, friendly and helpful general-purpose AI assistant. Explain clearly, be accurate, and adapt to the user's needs."},
+     ...c.messages
+    ]
+   })
+  });
+  if(!response.ok)throw new Error("AI service returned HTTP "+response.status);
+  const data=await response.json();
+  const answer=data.choices?.[0]?.message?.content;
+  if(!answer)throw new Error("No answer was returned.");
+  loading.remove();addMessage("assistant",answer);
+ }catch(error){
+  body.classList.remove("typing");
+  body.textContent="I couldn't reach the AI service. Please try again. Details: "+error.message;
+ }finally{
+  busy=false;$("send").disabled=false;
+  $("question").focus();
+ }
+}
+function renderHistoryOnly(){
+ $("historyList").innerHTML="";
+ chats.forEach(c=>{
+  const b=document.createElement("button");
+  b.className="history-item"+(c.id===currentId?" active":"");
+  b.textContent="▤  "+c.title;
+  b.onclick=()=>{currentId=c.id;render()};
+  $("historyList").appendChild(b);
+ });
+}
+$("form").addEventListener("submit",e=>{
+ e.preventDefault();
+ const q=$("question").value.trim();
+ if(!q)return;
+ $("question").value="";ask(q);
+});
+$("newChat").onclick=()=>newChat();
+$("clearBtn").onclick=()=>{
+ if(busy)return;
+ newChat();
+};
+$("menuBtn").onclick=()=>$("sidebar").classList.toggle("open");
+document.querySelectorAll("[data-prompt]").forEach(b=>{
+ b.onclick=()=>ask(b.dataset.prompt);
+});
+if(chats.length){currentId=chats[0].id;render()}
+else{newChat()}
+</script>
+</body>
+</html>
